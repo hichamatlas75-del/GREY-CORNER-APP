@@ -896,9 +896,14 @@ function doGet(e) {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length === 5) {
-          STAFF = parsed.map((n, i) => String(n || DEFAULT_STAFF[i]).trim().toLowerCase() || DEFAULT_STAFF[i]);
+          STAFF = parsed.map((n, i) => {
+            const clean = String(n || "").trim().toLowerCase();
+            return (clean && clean !== "mokhtar") ? clean : DEFAULT_STAFF[i];
+          });
         }
       }
+      // Nettoyage d'anciens caches éventuels
+      localStorage.removeItem("gc_team_names");
     } catch (e) {}
 
     for (let i = 0; i < 5; i++) {
