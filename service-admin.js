@@ -1170,22 +1170,25 @@ function doGet(e) {
           matinStr = formatWeekdayPair(matinBinome[flip], matinBinome[1 - flip]);
           soirStr  = formatWeekdayPair(soirBinome[flip], soirBinome[1 - flip]);
         } else if (d === 5) {
-          // Samedi : Système 24h (otherBinome Matin / startBinome Soir) + 1 Continu 10H en LOGE (10h → Fin)
+          // Samedi : Système 24h (otherBinome Matin / startBinome Soir) + 1 Continu 10H en LOGE seul (10h → Fin)
           const flipM = (rot + 1) % 2;
           const mA = otherBinome[flipM];
           const mB = otherBinome[1 - flipM];
           matinStr = `${mA} (SAL1), ${mA} (TER2), ${mB} (SAL2), ${mB} (TER1), ${satContinu} (LOG - 10H)`;
-          soirStr  = `${satPartner} (SAL1), ${satPartner} (TER2), ${satPartner} (SAL2), ${satContinu} (TER1 - 10H), ${satContinu} (LOG - 10H)`;
+          soirStr  = `${satPartner} (SAL1), ${satPartner} (TER2), ${satPartner} (SAL2), ${satPartner} (TER1), ${satContinu} (LOG - 10H)`;
         } else if (d === 6) {
-          // Dimanche : Les 4 travaillent le Matin, 3 continuent l'après-midi (rotation des carrés)
-          const dim3 = [otherBinome[0], otherBinome[1], satPartner];
-          const rM = rot % 3;
-          const rS = (rot + 1) % 3;
-          const dM0 = dim3[rM % 3], dM1 = dim3[(rM + 1) % 3], dM2 = dim3[(rM + 2) % 3];
-          const dS0 = dim3[rS % 3], dS1 = dim3[(rS + 1) % 3], dS2 = dim3[(rS + 2) % 3];
+          // Dimanche : Les 4 travaillent le Matin, 3 continuent l'après-midi :
+          // - satContinu (continu samedi) fait Matin seul (finit à 14h30)
+          // - dimContinu (satPartner) assure le carré LOGE seul en continu (LOG - 10H)
+          // - dimDeb assure le débarrassage (DEB) le matin puis continue dans son carré normal le soir
+          // - m2 continue dans son carré normal le soir
+          const oIdx = (rot + Math.floor(rot / 2)) % 2;
+          const m2 = otherBinome[oIdx];
+          const dimDeb = otherBinome[1 - oIdx];
+          const dimContinu = satPartner;
 
-          matinStr = `${dM0} (SAL1), ${dM0} (TER2), ${dM1} (SAL2), ${dM1} (TER1), ${dM2} (LOG), ${satContinu} (DEB)`;
-          soirStr  = `${dS0} (SAL1), ${dS0} (TER2), ${dS1} (SAL2), ${dS1} (TER1), ${dS2} (LOG)`;
+          matinStr = `${satContinu} (SAL1), ${satContinu} (TER2), ${m2} (SAL2), ${m2} (TER1), ${dimContinu} (LOG - 10H), ${dimDeb} (DEB)`;
+          soirStr  = `${m2} (SAL1), ${m2} (TER2), ${dimDeb} (SAL2), ${dimDeb} (TER1), ${dimContinu} (LOG - 10H)`;
         }
 
         generatedRows.push({
