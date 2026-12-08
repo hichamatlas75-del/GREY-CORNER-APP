@@ -876,9 +876,9 @@ function doGet(e) {
   }
 
   /* ════════════════════════════════════════════════════════════════════
-     6. GESTION DE L'ÉQUIPE (5 SERVEURS — BASSE SAISON) & PERSONNALISATION
+     6. GESTION DE L'ÉQUIPE (4 SERVEURS — 2 BINÔMES) & PERSONNALISATION
      ════════════════════════════════════════════════════════════════════ */
-  const DEFAULT_STAFF = ["youness", "aziz", "youssef", "zakaria", "mohamed"];
+  const DEFAULT_STAFF = ["zakaria", "youssef", "aziz", "youness"];
   let STAFF = [...DEFAULT_STAFF];
 
   function toggleTeamConfig() {
@@ -887,26 +887,27 @@ function doGet(e) {
     if (!body) return;
     const isOpen = body.style.display !== "none";
     body.style.display = isOpen ? "none" : "grid";
-    if (toggle) toggle.textContent = isOpen ? "Personnaliser les 5 noms ▼" : "Fermer ▲";
+    if (toggle) toggle.textContent = isOpen ? "Personnaliser les 4 noms ▼" : "Fermer ▲";
   }
 
   function loadTeamNames() {
     try {
-      const stored = localStorage.getItem("gc_service_team_5");
+      const stored = localStorage.getItem("gc_service_team_4");
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length === 5) {
+        if (Array.isArray(parsed) && parsed.length === 4) {
           STAFF = parsed.map((n, i) => {
             const clean = String(n || "").trim().toLowerCase();
-            return (clean && clean !== "mokhtar") ? clean : DEFAULT_STAFF[i];
+            return (clean && clean !== "mokhtar" && clean !== "mohamed") ? clean : DEFAULT_STAFF[i];
           });
         }
       }
       // Nettoyage d'anciens caches éventuels
       localStorage.removeItem("gc_team_names");
+      localStorage.removeItem("gc_service_team_5");
     } catch (e) {}
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 4; i++) {
       const el = document.getElementById(`cfg_s_${i}`);
       if (el) el.value = STAFF[i];
     }
@@ -919,7 +920,7 @@ function doGet(e) {
       return val || defName;
     });
     try {
-      localStorage.setItem("gc_service_team_5", JSON.stringify(STAFF));
+      localStorage.setItem("gc_service_team_4", JSON.stringify(STAFF));
     } catch (e) {}
     updateTeamLabelsAndBadges();
     renderServiceMetrics();
@@ -930,12 +931,17 @@ function doGet(e) {
   }
 
   function updateTeamLabelsAndBadges() {
-    for (let rot = 0; rot < 5; rot++) {
+    const b1 = [STAFF[0], STAFF[1]];
+    const b2 = [STAFF[2], STAFF[3]];
+    const rotLabels = [
+      `Rotation 1 — Matin Lun : ${capName(b1[0])} & ${capName(b1[1])} | Soir : ${capName(b2[0])} & ${capName(b2[1])} (Continu Sam : ${capName(b1[0])})`,
+      `Rotation 2 — Matin Lun : ${capName(b2[0])} & ${capName(b2[1])} | Soir : ${capName(b1[0])} & ${capName(b1[1])} (Continu Sam : ${capName(b2[0])})`,
+      `Rotation 3 — Matin Lun : ${capName(b1[0])} & ${capName(b1[1])} | Soir : ${capName(b2[0])} & ${capName(b2[1])} (Continu Sam : ${capName(b1[1])})`,
+      `Rotation 4 — Matin Lun : ${capName(b2[0])} & ${capName(b2[1])} | Soir : ${capName(b1[0])} & ${capName(b1[1])} (Continu Sam : ${capName(b2[1])})`
+    ];
+    for (let rot = 0; rot < 4; rot++) {
       const opt = document.getElementById(`opt_rot_${rot}`);
-      if (opt) {
-        const p = [0, 1, 2, 3, 4].map(i => STAFF[(i + rot) % 5]);
-        opt.textContent = `Rotation ${rot + 1} — Repos Lun : ${capName(p[4])} | Matin : ${capName(p[0])} & ${capName(p[1])} | Soir : ${capName(p[2])} & ${capName(p[3])}`;
-      }
+      if (opt) opt.textContent = rotLabels[rot];
     }
 
     const container = document.getElementById("quickBadgesContainer");
@@ -1107,7 +1113,7 @@ function doGet(e) {
   }
 
   /* ════════════════════════════════════════════════════════════════════
-     8. MOTEUR DE ROTATION CARRÉE (5 SERVEURS) & TABLEAU ÉDITABLE
+     8. MOTEUR DE ROTATION CARRÉE (4 SERVEURS — SYSTÈME 24H SANS REPOS)
      ════════════════════════════════════════════════════════════════════ */
   function formatWeekdayPair(carreA, carreB) {
     return `${carreA} (SAL1), ${carreA} (TER2), ${carreB} (TER1), ${carreB} (SAL2), ${carreB} (LOG)`;
@@ -1125,9 +1131,19 @@ function doGet(e) {
     let currDate = new Date(sy, sm - 1, sd);
     const generatedRows = [];
 
+    const B1 = [STAFF[0], STAFF[1]]; // Binôme 1 (ex: Zakaria, Youssef)
+    const B2 = [STAFF[2], STAFF[3]]; // Binôme 2 (ex: Aziz, Youness)
+
     for (let w = 0; w < weeksCount; w++) {
-      const offset = (startRotation + w) % 5;
-      const P = [0, 1, 2, 3, 4].map(i => STAFF[(i + offset) % 5]);
+      const rot = (startRotation + w) % 4;
+      const startBinome = (rot % 2 === 0) ? B1 : B2;
+      const otherBinome = (rot % 2 === 0) ? B2 : B1;
+
+      // Serveur en continu 10H le Samedi (tourne sur les 4 serveurs en 4 semaines)
+      // Ce serveur fait DEB uniquement le Dimanche matin (finit à 14h30) pendant que les 3 autres continuent l'après-midi
+      const satContinuIdx = Math.floor(rot / 2) % 2;
+      const satContinu = startBinome[satContinuIdx];
+      const satPartner = startBinome[1 - satContinuIdx];
 
       generatedRows.push({
         isHeader: true,
@@ -1143,34 +1159,33 @@ function doGet(e) {
         const dateLabel = GC.formatFrenchDate(currDate);
         let matinStr = "", soirStr = "", noteStr = "";
 
-        if (d === 0) {
-          // Lundi (Repos: P[4]) — 2 Matin / 2 Soir
-          matinStr = formatWeekdayPair(P[0], P[1]);
-          soirStr  = formatWeekdayPair(P[2], P[3]);
-        } else if (d === 1) {
-          // Mardi (Repos: P[0]) — 24h: P[2],P[3] inversent leurs carrés au Matin
-          matinStr = formatWeekdayPair(P[3], P[2]);
-          soirStr  = formatWeekdayPair(P[1], P[4]);
-        } else if (d === 2) {
-          // Mercredi (Repos: P[2]) — 24h: P[1],P[4] inversent leurs carrés au Matin
-          matinStr = formatWeekdayPair(P[4], P[1]);
-          soirStr  = formatWeekdayPair(P[3], P[0]);
-        } else if (d === 3) {
-          // Jeudi (Repos: P[1]) — 24h: P[3],P[0] inversent leurs carrés au Matin
-          matinStr = formatWeekdayPair(P[0], P[3]);
-          soirStr  = formatWeekdayPair(P[4], P[2]);
-        } else if (d === 4) {
-          // Vendredi (Repos: P[3]) — 24h: P[4],P[2] inversent leurs carrés au Matin
-          matinStr = formatWeekdayPair(P[2], P[4]);
-          soirStr  = formatWeekdayPair(P[1], P[0]);
+        if (d <= 4) {
+          // Lundi (0) à Vendredi (4) : 2 Matin / 2 Soir — Système 24h strict (0 repos)
+          const isEvenDay = (d % 2 === 0);
+          const matinBinome = isEvenDay ? startBinome : otherBinome;
+          const soirBinome  = isEvenDay ? otherBinome : startBinome;
+
+          // Inversion de carré à chaque jour (SAL1+TER2 ↔ TER1+SAL2+LOG)
+          const flip = (rot + d) % 2;
+          matinStr = formatWeekdayPair(matinBinome[flip], matinBinome[1 - flip]);
+          soirStr  = formatWeekdayPair(soirBinome[flip], soirBinome[1 - flip]);
         } else if (d === 5) {
-          // Samedi : 2 Matin / 2 Soir (partage SAL1+TER2 & SAL2+TER1) + 1 Continu 10H en Loge seul (P[3])
-          matinStr = `${P[0]} (SAL1), ${P[0]} (TER2), ${P[1]} (SAL2), ${P[1]} (TER1), ${P[3]} (LOG - 10H)`;
-          soirStr  = `${P[2]} (SAL1), ${P[2]} (TER2), ${P[4]} (SAL2), ${P[4]} (TER1), ${P[3]} (LOG - 10H)`;
+          // Samedi : Système 24h (otherBinome Matin / startBinome Soir) + 1 Continu 10H en LOGE (10h → Fin)
+          const flipM = (rot + 1) % 2;
+          const mA = otherBinome[flipM];
+          const mB = otherBinome[1 - flipM];
+          matinStr = `${mA} (SAL1), ${mA} (TER2), ${mB} (SAL2), ${mB} (TER1), ${satContinu} (LOG - 10H)`;
+          soirStr  = `${satPartner} (SAL1), ${satPartner} (TER2), ${satPartner} (SAL2), ${satContinu} (TER1 - 10H), ${satContinu} (LOG - 10H)`;
         } else if (d === 6) {
-          // Dimanche : 2 Matin / 2 Soir (partage SAL1+TER2 & SAL2+TER1) + 1 Continu 10H en Loge seul (P[0]) + 1 Débarrasseur normal (P[1])
-          matinStr = `${P[2]} (SAL1), ${P[2]} (TER2), ${P[4]} (SAL2), ${P[4]} (TER1), ${P[0]} (LOG - 10H), ${P[1]} (DEB - 10H)`;
-          soirStr  = `${P[3]} (SAL1), ${P[3]} (TER2), ${P[1]} (SAL2 - 10H), ${P[1]} (TER1 - 10H), ${P[0]} (LOG - 10H)`;
+          // Dimanche : Les 4 travaillent le Matin, 3 continuent l'après-midi (rotation des carrés)
+          const dim3 = [otherBinome[0], otherBinome[1], satPartner];
+          const rM = rot % 3;
+          const rS = (rot + 1) % 3;
+          const dM0 = dim3[rM % 3], dM1 = dim3[(rM + 1) % 3], dM2 = dim3[(rM + 2) % 3];
+          const dS0 = dim3[rS % 3], dS1 = dim3[(rS + 1) % 3], dS2 = dim3[(rS + 2) % 3];
+
+          matinStr = `${dM0} (SAL1), ${dM0} (TER2), ${dM1} (SAL2), ${dM1} (TER1), ${dM2} (LOG), ${satContinu} (DEB)`;
+          soirStr  = `${dS0} (SAL1), ${dS0} (TER2), ${dS1} (SAL2), ${dS1} (TER1), ${dS2} (LOG)`;
         }
 
         generatedRows.push({

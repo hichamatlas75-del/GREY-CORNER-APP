@@ -154,23 +154,27 @@
           </div>
         </div>
 
-        <!-- Carte Équipe & Badges Mémoire (Personnalisation des 5 serveurs) -->
+        <!-- Carte Équipe & Badges Mémoire (Personnalisation des 4 serveurs — 2 Binômes) -->
         <div class="team-config-card">
           <div class="team-config-header" onclick="toggleTeamConfig()">
             <span class="team-config-title">
-              👥 Équipe Service Basse Saison (5 Serveurs — Système 24h)
+              👥 Équipe Service (4 Serveurs — 2 Binômes — Système 24h)
             </span>
-            <span class="team-config-toggle" id="teamConfigToggle">Personnaliser les 5 noms ▼</span>
+            <span class="team-config-toggle" id="teamConfigToggle">Personnaliser les 4 noms ▼</span>
           </div>
           <div class="team-config-body" id="teamConfigBody" style="display:none;">
-            <div class="team-subgroup full-span">
-              <span class="team-subgroup-title">Serveurs actifs (Youness, Aziz, Youssef, Zakaria, Mohamed)</span>
+            <div class="team-subgroup">
+              <span class="team-subgroup-title">Binôme 1 (Zakaria, Youssef)</span>
               <div class="name-input-row">
-                <input type="text" id="cfg_s_0" placeholder="Serveur 1" value="youness" oninput="saveTeamNames()" />
-                <input type="text" id="cfg_s_1" placeholder="Serveur 2" value="aziz" oninput="saveTeamNames()" />
-                <input type="text" id="cfg_s_2" placeholder="Serveur 3" value="youssef" oninput="saveTeamNames()" />
-                <input type="text" id="cfg_s_3" placeholder="Serveur 4" value="zakaria" oninput="saveTeamNames()" />
-                <input type="text" id="cfg_s_4" placeholder="Serveur 5" value="mohamed" oninput="saveTeamNames()" />
+                <input type="text" id="cfg_s_0" placeholder="Serveur 1" value="zakaria" oninput="saveTeamNames()" />
+                <input type="text" id="cfg_s_1" placeholder="Serveur 2" value="youssef" oninput="saveTeamNames()" />
+              </div>
+            </div>
+            <div class="team-subgroup">
+              <span class="team-subgroup-title">Binôme 2 (Aziz, Youness)</span>
+              <div class="name-input-row">
+                <input type="text" id="cfg_s_2" placeholder="Serveur 3" value="aziz" oninput="saveTeamNames()" />
+                <input type="text" id="cfg_s_3" placeholder="Serveur 4" value="youness" oninput="saveTeamNames()" />
               </div>
             </div>
           </div>
@@ -185,11 +189,10 @@
           <div class="form-group">
             <label class="form-label">Rotation de départ (Semaine 1)</label>
             <select id="genStartGroup" class="form-select">
-              <option value="0" id="opt_rot_0">Rotation 1 — Repos Lun : Mohamed | Matin : Youness &amp; Aziz</option>
-              <option value="1" id="opt_rot_1">Rotation 2 — Repos Lun : Youness | Matin : Aziz &amp; Youssef</option>
-              <option value="2" id="opt_rot_2">Rotation 3 — Repos Lun : Aziz | Matin : Youssef &amp; Zakaria</option>
-              <option value="3" id="opt_rot_3">Rotation 4 — Repos Lun : Youssef | Matin : Zakaria &amp; Mohamed</option>
-              <option value="4" id="opt_rot_4">Rotation 5 — Repos Lun : Zakaria | Matin : Mohamed &amp; Youness</option>
+              <option value="0" id="opt_rot_0">Rotation 1 — Matin Lun : Zakaria &amp; Youssef | Soir : Aziz &amp; Youness</option>
+              <option value="1" id="opt_rot_1">Rotation 2 — Matin Lun : Aziz &amp; Youness | Soir : Zakaria &amp; Youssef</option>
+              <option value="2" id="opt_rot_2">Rotation 3 — Matin Lun : Zakaria &amp; Youssef (Continu Sam : Youssef)</option>
+              <option value="3" id="opt_rot_3">Rotation 4 — Matin Lun : Aziz &amp; Youness (Continu Sam : Youness)</option>
             </select>
           </div>
         </div>
@@ -213,11 +216,11 @@
         </div>
 
         <div class="rules-callout">
-          🔄 <strong>Système 24h &amp; Basse Saison (5 Serveurs — jusqu'en Mars) :</strong><br/>
-          • <strong>Lun–Ven :</strong> 2 Matin (06h30) / 2 Soir (14h15) / 1 Repos garanti — le soir assure le lendemain matin avec inversion de carré (<code>SAL1+TER2</code> ↔ <code>TER1+SAL2+LOG</code>).<br/>
-          • <strong>Samedi :</strong> 2 Matin / 2 Soir (partage <code>SAL1+TER2</code> &amp; <code>SAL2+TER1</code>) + <strong>1 Continu 10h seul en LOGE (10h → Fin)</strong>.<br/>
-          • <strong>Dimanche :</strong> 2 Matin / 2 Soir (partage <code>SAL1+TER2</code> &amp; <code>SAL2+TER1</code>) + <strong>1 Continu 10h seul en LOGE (10h → Fin)</strong> + <strong>1 Débarrasseur (DEB 10h)</strong>.<br/>
-          • <strong>Équité :</strong> Rotation circulaire automatique chaque semaine (repos, carrés et shifts continus).
+          🔄 <strong>Mode Exceptionnel 4 Serveurs — Système 24h (Sans repos) :</strong><br/>
+          • <strong>Lun–Ven :</strong> 2 Matin (06h30) / 2 Soir (14h15) — le binôme du soir assure le lendemain matin avec inversion de carré (<code>SAL1+TER2</code> ↔ <code>TER1+SAL2+LOG</code>).<br/>
+          • <strong>Samedi :</strong> 2 Matin / 2 Soir (système 24h) + <strong>1 Continu 10h en LOGE (10h → Fin)</strong> à tour de rôle.<br/>
+          • <strong>Dimanche :</strong> <strong>Les 4 travaillent le Matin</strong> (partage <code>SAL1+TER2</code>, <code>SAL2+TER1</code>, <code>LOG</code> + <code>DEB</code>) et <strong>3 continuent l'après-midi</strong>.<br/>
+          • <strong>Équité :</strong> Rotation automatique chaque semaine des carrés et des continus sur les 4 serveurs.
         </div>
 
         <button class="btn-primary" onclick="generatePlanningData()">
