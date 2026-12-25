@@ -16,7 +16,7 @@
   // (jeton / secret vérifié côté Google Apps Script ou authentification Google).
   // Hash SHA-256 du code PIN Staff
   GC.PIN_STAFF_HASH = "7d12ba56e9f8b3dc64f77c87318c4f37bc12cfbf1a37573cdf3e4fa683f20155";
-  // Hash SHA-256 du code PIN Administrateur (2008)
+  // Hash SHA-256 du code PIN Administrateur
   GC.PIN_ADMIN_HASH = "e5e53c784d5d49de1cabb6e904bf3380026aadcb9769775a268dd304dd9aa2df";
   GC.MASTER_PIN_HASH = GC.PIN_ADMIN_HASH;
 

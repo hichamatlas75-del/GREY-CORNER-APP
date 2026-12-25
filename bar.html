@@ -188,7 +188,7 @@
         const isToday = idx === todayIdx;
         const hMatin  = GC.pickTime(j.hMatin, DEFAULT_H_MATIN);
         const hSoir   = GC.pickTime(j.hSoir,  DEFAULT_H_SOIR);
-        const dayNum  = idx % 7;
+        const dayNum  = GC.isValidDate(j.dateObj) ? (j.dateObj.getDay() + 6) % 7 : (idx % 7);
         const accent  = ACCENTS[dayNum];
         const delay   = (idx * .04).toFixed(2);
 

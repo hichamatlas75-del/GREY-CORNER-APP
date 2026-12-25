@@ -410,9 +410,9 @@
           <label class="label" for="startDate">Date de départ (Lundi)</label>
           <input type="date" id="startDate" />
           <div class="preset-buttons">
-            <button type="button" class="preset-btn" onclick="setMondayOffset(0)">Cette semaine</button>
-            <button type="button" class="preset-btn active" onclick="setMondayOffset(7)">Lundi prochain</button>
-            <button type="button" class="preset-btn" onclick="setMondayOffset(14)">Dans 2 sem.</button>
+            <button type="button" class="preset-btn" onclick="setMondayOffset(0, event)">Cette semaine</button>
+            <button type="button" class="preset-btn active" onclick="setMondayOffset(7, event)">Lundi prochain</button>
+            <button type="button" class="preset-btn" onclick="setMondayOffset(14, event)">Dans 2 sem.</button>
           </div>
         </div>
 
@@ -537,8 +537,8 @@
       const d = new Date(fromDate);
       d.setHours(0,0,0,0);
       const day = d.getDay(); // 0 is Sun, 1 is Mon
-      const diffToMonday = (day === 1) ? 0 : ((8 - day) % 7);
-      d.setDate(d.getDate() + diffToMonday + offsetDays);
+      const diffToCurrentMonday = (day === 0) ? -6 : (1 - day);
+      d.setDate(d.getDate() + diffToCurrentMonday + offsetDays);
       return d;
     }
 
@@ -556,11 +556,12 @@
       return `${dayName} ${dayNum} ${monthName}`;
     }
 
-    function setMondayOffset(days) {
+    function setMondayOffset(days, ev) {
       document.querySelectorAll(".preset-btn").forEach(btn => btn.classList.remove("active"));
-      if (event && event.target) event.target.classList.add("active");
+      if (ev && ev.currentTarget) ev.currentTarget.classList.add("active");
+      else if (ev && ev.target) ev.target.classList.add("active");
       
-      const mon = getNextMonday(new Date(), days === 0 ? 0 : days);
+      const mon = getNextMonday(new Date(), days);
       document.getElementById("startDate").value = formatDateInput(mon);
       generatePlanning();
     }

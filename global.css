@@ -56,14 +56,14 @@
 
 /* ─── PALETTES SPÉCIFIQUES AUX 5 THÈMES DE SEMAINES ─── */
 body.theme-0 {
-  --festive-primary: #ff5757;
-  --festive-secondary: #ff8838;
-  --festive-accent: #f5b700;
-  --festive-dark: #9e1c1c;
-  --festive-glow-a: rgba(255, 87, 87, 0.28);
-  --festive-glow-b: rgba(255, 136, 56, 0.28);
-  --hairline-color: rgba(255, 87, 87, 0.35);
-  background: linear-gradient(180deg, #fff7f2 0%, #ffefe5 50%, #fde4d4 100%);
+  --festive-primary: #0d382c;
+  --festive-secondary: #155e46;
+  --festive-accent: #f59e0b;
+  --festive-dark: #062b21;
+  --festive-glow-a: rgba(13, 56, 44, 0.32);
+  --festive-glow-b: rgba(217, 119, 6, 0.26);
+  --hairline-color: rgba(212, 175, 55, 0.4);
+  background: linear-gradient(180deg, #fbf8f3 0%, #f7f1e7 50%, #efe5d5 100%);
 }
 
 body.theme-1 {
@@ -738,7 +738,7 @@ header .logout-btn:hover, .hero .logout-btn:hover {
 }
 
 /* 1. LUNDI - Vert Émeraude Impérial (L'énergie et la rigueur du renouveau) */
-.day-card[data-day="0"], .day-card.day-lundi, .day-card:nth-of-type(7n+1) {
+.day-card[data-day="0"], .day-card.day-lundi, .day-card:not([data-day]):nth-of-type(7n+1) {
   --day-color: #0d382c;
   --day-dark: #062b21;
   --day-glow: rgba(13, 56, 44, 0.25);
@@ -749,7 +749,7 @@ header .logout-btn:hover, .hero .logout-btn:hover {
 }
 
 /* 2. MARDI - Or Brossé & Miel Doré (Signature Golden Sheen) */
-.day-card[data-day="1"], .day-card.day-mardi, .day-card:nth-of-type(7n+2) {
+.day-card[data-day="1"], .day-card.day-mardi, .day-card:not([data-day]):nth-of-type(7n+2) {
   --day-color: #d97706;
   --day-dark: #92400e;
   --day-glow: rgba(217, 119, 6, 0.26);
@@ -760,7 +760,7 @@ header .logout-btn:hover, .hero .logout-btn:hover {
 }
 
 /* 3. MERCREDI - Terracotta & Cuivre Royal (Terre cuite de Fès & or) */
-.day-card[data-day="2"], .day-card.day-mercredi, .day-card:nth-of-type(7n+3) {
+.day-card[data-day="2"], .day-card.day-mercredi, .day-card:not([data-day]):nth-of-type(7n+3) {
   --day-color: #c2410c;
   --day-dark: #7c2d12;
   --day-glow: rgba(194, 65, 12, 0.25);
@@ -771,7 +771,7 @@ header .logout-btn:hover, .hero .logout-btn:hover {
 }
 
 /* 4. JEUDI - Vert Sauge Palace & Laiton Doux (Élégance feutrée de salon) */
-.day-card[data-day="3"], .day-card.day-jeudi, .day-card:nth-of-type(7n+4) {
+.day-card[data-day="3"], .day-card.day-jeudi, .day-card:not([data-day]):nth-of-type(7n+4) {
   --day-color: #047857;
   --day-dark: #064e3b;
   --day-glow: rgba(4, 120, 87, 0.25);
@@ -782,7 +782,7 @@ header .logout-btn:hover, .hero .logout-btn:hover {
 }
 
 /* 5. VENDREDI - Ambre Solaire & Soirée d'Or (Le lancement du week-end) */
-.day-card[data-day="4"], .day-card.day-vendredi, .day-card:nth-of-type(7n+5) {
+.day-card[data-day="4"], .day-card.day-vendredi, .day-card:not([data-day]):nth-of-type(7n+5) {
   --day-color: #b45309;
   --day-dark: #78350f;
   --day-glow: rgba(180, 83, 9, 0.26);
@@ -793,7 +793,7 @@ header .logout-btn:hover, .hero .logout-btn:hover {
 }
 
 /* 6. SAMEDI - Nuit Émeraude & Or Intense (Le grand samedi soir) */
-.day-card[data-day="5"], .day-card.day-samedi, .day-card:nth-of-type(7n+6) {
+.day-card[data-day="5"], .day-card.day-samedi, .day-card:not([data-day]):nth-of-type(7n+6) {
   --day-color: #064e3b;
   --day-dark: #022c22;
   --day-glow: rgba(6, 78, 59, 0.28);
@@ -804,7 +804,7 @@ header .logout-btn:hover, .hero .logout-btn:hover {
 }
 
 /* 7. DIMANCHE - Champagne Soyeux & Or Antique (Douceur dominicale) */
-.day-card[data-day="6"], .day-card.day-dimanche, .day-card:nth-of-type(7n+7) {
+.day-card[data-day="6"], .day-card.day-dimanche, .day-card:not([data-day]):nth-of-type(7n+7) {
   --day-color: #a16207;
   --day-dark: #713f12;
   --day-glow: rgba(161, 98, 7, 0.25);
